@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>✨ Interactive Quiz | Basic JavaScript Challenge</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #e0eafc 0%, #cfdef3 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+        }
+
+        /* MAIN CARD */
+        .quiz-container {
+            max-width: 750px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.97);
+            border-radius: 2.5rem;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.35), 0 4px 12px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            transition: all 0.2s ease;
+            backdrop-filter: blur(0px);
+        }
+
+        /* HEADER */
+        .quiz-header {
+            background: #1e2a47;
+            padding: 1.5rem 2rem;
+            color: white;
+        }
+
+        .quiz-header h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .quiz-header h1:before {
+            content: "📋";
+            font-size: 1.8rem;
+        }
+
+        .progress-area {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 0.8rem;
+            font-weight: 500;
+            background: #2c3e66;
+            padding: 0.5rem 1rem;
+            border-radius: 60px;
+            font-size: 0.9rem;
+        }
+
+        /* QUESTION SECTION */
+        .quiz-body {
+            padding: 2rem 2rem 1.8rem;
+        }
+
+        .question-text {
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: #0a1c2f;
+            line-height: 1.3;
+            margin-bottom: 2rem;
+            border-left: 6px solid #3b82f6;
+            padding-left: 1.2rem;
+        }
+
+        /* OPTIONS LIST */
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .option-item {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 1.2rem;
+            transition: all 0.2s;
+            cursor: pointer;
+            padding: 0.9rem 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .option-item:hover {
+            background: #eff6ff;
+            border-color: #93c5fd;
+            transform: scale(0.99);
+        }
+
+        /* radio custom style */
+        .option-item input[type="radio"] {
+            accent-color: #2563eb;
+            width: 1.2rem;
+            height: 1.2rem;
+            cursor: pointer;
+            margin: 0;
+            flex-shrink: 0;
+        }
+
+        .option-label {
+            font-size: 1.05rem;
+            font-weight: 500;
+            color: #1e293b;
+            cursor: pointer;
+            width: 100%;
+            letter-spacing: -0.2px;
+        }
+
+        /* validation & messages */
+        .validation-message {
+            color: #dc2626;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-top: -0.8rem;
+            margin-bottom: 1.2rem;
+            padding-left: 0.5rem;
+            background: #fee2e2;
+            display: inline-block;
+            border-radius: 40px;
+            padding: 0.3rem 1rem;
+        }
+
+        /* BUTTONS */
+        .action-buttons {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 0.5rem;
+        }
+
+        button {
+            background: #1e2a47;
+            border: none;
+            padding: 0.8rem 1.8rem;
+            border-radius: 3rem;
+            font-weight: 600;
+            font-size: 1rem;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            letter-spacing: 0.3px;
+        }
+
+        button:hover {
+            background: #0f1a30;
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        .next-btn {
+            background: #2563eb;
+        }
+
+        .next-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .restart-btn {
+            background: #4b5563;
+        }
+
+        .restart-btn:hover {
+            background: #374151;
+        }
+
+        /* SCORE SECTION */
+        .score-container {
+            text-align: center;
+            padding: 2rem 2rem 2rem;
+        }
+
+        .score-card {
+            background: #f1f5f9;
+            border-radius: 2rem;
+            padding: 2rem;
+            margin-top: 1rem;
+        }
+
+        .score-number {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: #2563eb;
+            margin: 0.8rem 0;
+        }
+
+        .feedback-message {
+            font-size: 1.2rem;
+            font-weight: 500;
+            color: #0f172a;
+        }
+
+        hr {
+            margin: 1rem 0;
+            border-color: #e2e8f0;
+        }
+
+        /* responsive */
+        @media (max-width: 550px) {
+            .quiz-body {
+                padding: 1.5rem;
+            }
+            .question-text {
+                font-size: 1.3rem;
+            }
+            button {
+                padding: 0.6rem 1.2rem;
+            }
+            .option-label {
+                font-size: 0.95rem;
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .option-item.selected-option {
+            background: #dbeafe;
+            border-color: #3b82f6;
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container" id="quizApp">
+    <div class="quiz-header">
+        <h1>Frontend Challenge</h1>
+        <div class="progress-area">
+            <span id="questionCounter">Question 1 of 3</span>
+            <span id="scorePreview">⭐ Score: 0</span>
+        </div>
+    </div>
+
+    <!-- dynamic quiz panel: question + options area -->
+    <div id="quizMainPanel">
+        <div class="quiz-body" id="quizBody">
+            <div class="question-text" id="questionText">Loading questions...</div>
+            <div class="options-list" id="optionsContainer"></div>
+            <div id="validationArea" class="validation-message hidden"></div>
+            <div class="action-buttons">
+                <button id="restartButton" class="restart-btn">⟳ Restart</button>
+                <button id="nextButton" class="next-btn">Next Question →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- score panel (initially hidden) -->
+    <div id="scorePanel" class="score-container hidden">
+        <div class="score-card">
+            <h2>✨ Quiz Completed ✨</h2>
+            <div class="score-number" id="finalScoreDisplay">0 / 3</div>
+            <div class="feedback-message" id="feedbackMsg">Great effort!</div>
+            <hr>
+            <button id="restartFromScoreBtn" class="restart-btn">🔄 Take Quiz Again</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---------- QUIZ DATA (at least 3 MCQs) ----------
+    const QUESTIONS = [
+        {
+            text: "Which JavaScript method is used to select an element by its ID?",
+            options: ["querySelector()", "getElementById()", "getElementsByClassName()", "selectId()"],
+            correct: 1   // index 1 => "getElementById()"
+        },
+        {
+            text: "What does DOM stand for in web development?",
+            options: ["Document Object Model", "Data Object Module", "Display Object Management", "Document Orientation Method"],
+            correct: 0   // Document Object Model
+        },
+        {
+            text: "Which of the following is the correct way to add an event listener in vanilla JavaScript?",
+            options: ["element.onClick = function()", "element.addEventListener('click', handler)", "element.attachEvent('click')", "element.click(handler)"],
+            correct: 1   // addEventListener
+        }
+    ];
+
+    // -------- App state ----------
+    let currentQuestionIndex = 0;      // 0-based
+    let userAnswers = [];              // store selected option indices (null if not answered)
+    let quizCompleted = false;
+
+    // DOM elements
+    const quizMainPanel = document.getElementById("quizMainPanel");
+    const scorePanel = document.getElementById("scorePanel");
+    const questionTextEl = document.getElementById("questionText");
+    const optionsContainer = document.getElementById("optionsContainer");
+    const nextButton = document.getElementById("nextButton");
+    const restartButton = document.getElementById("restartButton");
+    const restartFromScoreBtn = document.getElementById("restartFromScoreBtn");
+    const validationArea = document.getElementById("validationArea");
+    const questionCounterSpan = document.getElementById("questionCounter");
+    const scorePreviewSpan = document.getElementById("scorePreview");
+
+    // Helper: compute current score based on answered questions
+    function computeCurrentScore() {
+        let score = 0;
+        for (let i = 0; i < userAnswers.length; i++) {
+            const answerIndex = userAnswers[i];
+            if (answerIndex !== undefined && answerIndex !== null) {
+                if (answerIndex === QUESTIONS[i].correct) {
+                    score++;
+                }
+            }
+        }
+        return score;
+    }
+
+    // Update the score preview in header (always shows current earned points)
+    function updateScorePreview() {
+        const currentScore = computeCurrentScore();
+        scorePreviewSpan.innerText = `⭐ Score: ${currentScore}`;
+    }
+
+    // update question counter display (e.g., Question 2 of 3)
+    function updateCounterDisplay() {
+        if (!quizCompleted) {
+            questionCounterSpan.innerText = `Question ${currentQuestionIndex + 1} of ${QUESTIONS.length}`;
+        } else {
+            questionCounterSpan.innerText = `Quiz finished`;
+        }
+    }
+
+    // clear validation message
+    function hideValidation() {
+        validationArea.classList.add("hidden");
+        validationArea.innerText = "";
+    }
+
+    function showValidationMessage(msg) {
+        validationArea.innerText = msg;
+        validationArea.classList.remove("hidden");
+    }
+
+    // Render current question and pre-select if answer exists
+    function renderCurrentQuestion() {
+        if (quizCompleted) return;
+
+        hideValidation();
+        const question = QUESTIONS[currentQuestionIndex];
+        if (!question) return;
+
+        // update question text
+        questionTextEl.innerText = question.text;
+
+        // clear and rebuild options
+        optionsContainer.innerHTML = "";
+        const savedAnswer = userAnswers[currentQuestionIndex]; // could be undefined or index
+
+        // create radio group: name="quizOption" to allow only one selection per question
+        question.options.forEach((opt, idx) => {
+            const optionDiv = document.createElement("div");
+            optionDiv.className = "option-item";
+            if (savedAnswer === idx) {
+                optionDiv.classList.add("selected-option");
+            }
+
+            const radio = document.createElement("input");
+            radio.type = "radio";
+            radio.name = "quizOption";
+            radio.value = idx;
+            radio.id = `opt_${idx}`;
+            if (savedAnswer === idx) {
+                radio.checked = true;
+            }
+
+            const label = document.createElement("label");
+            label.htmlFor = `opt_${idx}`;
+            label.className = "option-label";
+            label.innerText = opt;
+
+            optionDiv.appendChild(radio);
+            optionDiv.appendChild(label);
+
+            // highlight styling on click (just for visual)
+            optionDiv.addEventListener("click", (e) => {
+                // Prevent toggling if clicking on label or radio directly (still works)
+                if (e.target.tagName !== 'INPUT') {
+                    const radioBtn = optionDiv.querySelector('input[type="radio"]');
+                    if (radioBtn) radioBtn.checked = true;
+                }
+                // manually trigger change event to update selection
+                radio.checked = true;
+                // trigger change event manually to save answer
+                const changeEvent = new Event('change', { bubbles: true });
+                radio.dispatchEvent(changeEvent);
+            });
+
+            radio.addEventListener("change", (e) => {
+                if (radio.checked) {
+                    // remove highlight from all options in this question
+                    const allOptions = document.querySelectorAll("#optionsContainer .option-item");
+                    allOptions.forEach(optDiv => optDiv.classList.remove("selected-option"));
+                    optionDiv.classList.add("selected-option");
+                    // save answer immediately
+                    userAnswers[currentQuestionIndex] = idx;
+                    updateScorePreview();
+                    // once answer selected, remove any validation message related to this question
+                    hideValidation();
+                }
+            });
+
+            optionsContainer.appendChild(optionDiv);
+        });
+
+        updateCounterDisplay();
+        // if the question already had an answer, we already updated UI accordingly
+        // also adjust next button text if it's last question
+        if (currentQuestionIndex === QUESTIONS.length - 1) {
+            nextButton.innerText = "🏁 Finish Quiz";
+        } else {
+            nextButton.innerText = "Next Question →";
+        }
+    }
+
+    // Move to next question OR finish if last
+    function handleNextOrFinish() {
+        if (quizCompleted) return;
+
+        // VALIDATION: check if current question has an answer
+        const currentAnswer = userAnswers[currentQuestionIndex];
+        if (currentAnswer === undefined || currentAnswer === null) {
+            showValidationMessage("⚠️ Please select an answer before proceeding.");
+            return;
+        }
+
+        // if it's the last question, finish the quiz
+        if (currentQuestionIndex === QUESTIONS.length - 1) {
+            finishQuiz();
+        } else {
+            // go to next question
+            currentQuestionIndex++;
+            renderCurrentQuestion();
+            // scroll to top smoothly (optional)
+            document.querySelector(".quiz-container").scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+    }
+
+    // finalize quiz: show score panel and hide main quiz body
+    function finishQuiz() {
+        quizCompleted = true;
+        const totalScore = computeCurrentScore();
+        const totalQuestions = QUESTIONS.length;
+
+        // update final score display
+        const finalScoreSpan = document.getElementById("finalScoreDisplay");
+        finalScoreSpan.innerText = `${totalScore} / ${totalQuestions}`;
+
+        const feedbackMsg = document.getElementById("feedbackMsg");
+        if (totalScore === totalQuestions) {
+            feedbackMsg.innerHTML = "🎉 Perfect! You're a JavaScript champion! 🎉";
+        } else if (totalScore >= totalQuestions / 2) {
+            feedbackMsg.innerHTML = "👍 Good job! Review the answers you missed to become a pro!";
+        } else {
+            feedbackMsg.innerHTML = "📚 Keep practicing! Try the quiz again to improve your score.";
+        }
+
+        // hide main quiz panel, show score panel
+        quizMainPanel.classList.add("hidden");
+        scorePanel.classList.remove("hidden");
+        updateScorePreview(); // final preview sync
+        // update counter text just for info
+        questionCounterSpan.innerText = `Completed`;
+    }
+
+    // Restart quiz fully: reset all state, reinitialize answers, show quiz panel
+    function restartQuiz() {
+        // reset global state
+        currentQuestionIndex = 0;
+        userAnswers = new Array(QUESTIONS.length).fill(null);   // null = unanswered
+        quizCompleted = false;
+
+        // reset UI panels
+        quizMainPanel.classList.remove("hidden");
+        scorePanel.classList.add("hidden");
+        hideValidation();
+
+        // re-render first question
+        renderCurrentQuestion();
+        updateScorePreview();        // should show 0
+        // force update next button text
+        if (QUESTIONS.length > 0) {
+            if (currentQuestionIndex === QUESTIONS.length - 1) {
+                nextButton.innerText = "🏁 Finish Quiz";
+            } else {
+                nextButton.innerText = "Next Question →";
+            }
+        }
+        // remove any highlight leftovers (clean)
+        const allOptionDivs = document.querySelectorAll(".option-item");
+        // but after render it will be fresh anyway.
+    }
+
+    // Event binding & initialize
+    function initEventListeners() {
+        nextButton.addEventListener("click", handleNextOrFinish);
+        restartButton.addEventListener("click", () => {
+            restartQuiz();
+        });
+        if (restartFromScoreBtn) {
+            restartFromScoreBtn.addEventListener("click", () => {
+                restartQuiz();
+            });
+        }
+    }
+
+    // initial data setup: userAnswers array with null (no answer)
+    function initQuiz() {
+        userAnswers = new Array(QUESTIONS.length).fill(null);
+        quizCompleted = false;
+        currentQuestionIndex = 0;
+        renderCurrentQuestion();
+        updateScorePreview();
+        initEventListeners();
+        // ensure score panel hidden
+        scorePanel.classList.add("hidden");
+        quizMainPanel.classList.remove("hidden");
+        hideValidation();
+    }
+
+    // start everything
+    initQuiz();
+</script>
+</body>
+</html>
